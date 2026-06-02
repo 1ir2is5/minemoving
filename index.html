@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>파쿠르맵 대탈출</title>
+
+<style>
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    /* 배경은 원본 그대로 맑고 선명하게 보여줍니다. */
+    background: url("images/background.png") center / cover no-repeat;
+    position: relative;
+}
+
+.character {
+    position: absolute;
+    image-rendering: pixelated;
+    user-select: none;
+    pointer-events: none;
+    z-index: 100;
+    
+    /* 🌟 이미지가 투명 PNG라면 복잡한 모드나 필터가 전혀 필요 없습니다! */
+    /* 캐릭터 본연의 쨍한 색감이 100% 그대로 살아납니다. */
+}
+</style>
+</head>
+
+<body>
+
+<script>
+const imageCount = 30;
+const imagePath = "images/";
+const extension = ".png"; // 🌟 배경이 투명한 .png 파일이어야 합니다.
+
+const characters = [];
+
+function init() {
+    /* 마인크래프트 배경 화면의 잔디밭 높이 기준선 (83%) */
+    const groundY = window.innerHeight * 0.83;
+
+    for (let i = 1; i <= imageCount; i++) {
+        const img = document.createElement("img");
+
+        img.src = `${imagePath}image${i}${extension}`;
+        img.className = "character";
+
+        img.onerror = function () {
+            img.remove();
+        };
+
+        const size = Math.random() * 45 + 100;
+        img.style.width = size + "px";
+
+        const x = Math.random() * (window.innerWidth - size);
+        /* 캐릭터들의 발바닥이 잔디밭 라인 위에 예쁘게 서 있도록 설정 */
+        const y = groundY - size + Math.random() * 25;
+
+        img.style.left = x + "px";
+        img.style.top = y + "px";
+
+        document.body.appendChild(img);
+
+        characters.push({
+            el: img,
+            x: x,
+            size: size,
+            dir: Math.random() > 0.5 ? 1 : -1,
+            speed: Math.random() * 0.25 + 0.12
+        });
+    }
+
+    animate();
+}
+
+function animate() {
+    characters.forEach(c => {
+        c.x += c.speed * c.dir;
+
+        if (c.x <= 0 || c.x >= window.innerWidth - c.size) {
+            c.dir *= -1;
+        }
+
+        c.el.style.left = c.x + "px";
+        c.el.style.transform =
+            c.dir === 1 ? "scaleX(1)" : "scaleX(-1)";
+    });
+
+    requestAnimationFrame(animate);
+}
+
+window.onload = init;
+</script>
+
+</body>
+</html>
